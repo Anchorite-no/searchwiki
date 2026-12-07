@@ -1,0 +1,42 @@
+{
+  "name": "searchwiki",
+  "version": "0.3.0",
+  "description": "Zero-dependency MCP shared project wiki for AI coding agents with citation verification and drift detection",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "bin": {
+    "sw": "bin/sw.mjs",
+    "searchwiki": "bin/sw.mjs"
+  },
+  "files": [
+    "bin/",
+    "examples/",
+    "index.mjs",
+    "lib/",
+    "mcp.mjs",
+    "templates/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:mutate-check": "node test-support/mutate.mjs --check",
+    "test:mutate": "node test-support/mutate.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "ai-agent",
+    "coding-agent",
+    "wiki",
+    "citation-verification",
+    "codex",
+    "claude-code",
+    "ripgrep"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
