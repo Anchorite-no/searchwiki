@@ -813,10 +813,12 @@ test('给了时间预算的 build：到点就不再开新的文件，剩下的�
   const slow = async (req, file) => { await new Promise((r) => setTimeout(r, 120)); return factsMsg([fact(1, `第 ${file.match(/n(\d)/)[1]} 篇笔记的内容`, `这是第 ${file.match(/n(\d)/)[1]} 篇`, ['主题/日志'])]); };
   const { eng } = engine(root, [], { cfg: { buildInclude: ['log/*.md'], buildMaxFiles: 10, buildConcurrency: 1 }, build: slow });
   const a = await eng.build({ budgetMs: 300 });
-  assert.ok(a.files >= 2 && a.files <= 5, `收了 ${a.files} 个`);
+  // 每个文件至少 120 毫秒，300 毫秒内最多开得了几个。收了几个取决于机器快慢：
+  // 预算从扫描文件就开始算，GitHub 上较慢的 Windows 机器扫完、收完一个就到点了，所以不设下限
+  assert.ok(a.files <= 5, `收了 ${a.files} 个`);
   assert.equal(a.remaining, 10 - a.files, '没来得及开的算剩下的');
   assert.deepEqual(a.errors, []);
-  assert.match(fmtBuild(a), /还有 \d 个文件没处理，再调用一次 build 继续。/);
+  assert.match(fmtBuild(a), /还有 \d+ 个文件没处理，再调用一次 build 继续。/);
   const b = await eng.build();
   assert.equal(a.files + b.files, 10, '下次接着收，不重复也不漏');
   assert.equal(b.remaining, 0);
