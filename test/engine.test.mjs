@@ -43,7 +43,8 @@ test('再问一遍：直接用词条，不再调用模型；问法只差标点�
   for (const q of [Q, '预热次数是多少', '  预热次数是多少 ？ ', '预热次数是多少?']) {
     const r = await eng.search(q);
     assert.equal(r.source, 'hit', q);
-    assert.ok(r.ms < 2000);
+    // 只防卡死。命中时不调用模型由下面的计数保证；全部测试一起跑、机器又忙时，命中也可能要两三秒
+    assert.ok(r.ms < 10000);
   }
   assert.equal(chat.calls.length, n, '命中时一次模型都没调');
   assert.match(fmtSearch(await eng.search(Q)), /已有词条，调研于 .*引用刚重新核对过/);

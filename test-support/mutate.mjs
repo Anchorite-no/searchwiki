@@ -16,7 +16,7 @@ for (const f of ['mcp.mjs', 'package.json']) fs.copyFileSync(path.join(SRC, f), 
 // [说明, 文件, 原来的一段, 改成什么, 该由哪些测试发现]
 const M = [
   ['范围：不拦 Windows 的特殊路径写法', 'lib/scope.mjs', "if (weirdPath(rel)) throw new SwError('路径不合法');", '', ['scope']],
-  ['范围：不拦驱动器相对路径', 'lib/scope.mjs', "if (process.platform === 'win32' && /^[a-zA-Z]:(?![\\\\/])/.test(s)) throw new SwError('路径不合法');", '', ['fuzz']],
+  ['范围：不拦驱动器相对路径', 'lib/scope.mjs', "if (/^[a-zA-Z]:/.test(s) && (process.platform !== 'win32' || !/^[a-zA-Z]:\\//.test(s))) throw new SwError('路径不合法');", '', ['fuzz']],
   ['范围：搜索结果不再按 .gitignore 过滤', 'lib/scope.mjs', 'return new Set(ok.filter((rel) => !this._ignoreCache.get(rel)));', 'return new Set(ok);', ['scope']],
   ['范围：搜索结果不再按黑名单过滤', 'lib/scope.mjs', 'if (weirdPath(rel) || this.denied(rel)) return false;', '', ['scope', 'fuzz']],
   ['范围：不检查目录联接指到哪', 'lib/scope.mjs', "if (!inside(real, this.realRoot)) throw new SwError('路径超出项目范围');", '', ['scope']],

@@ -642,17 +642,21 @@ test('page：列出页面、看一个页面；名字可以只写后半截，有�
 test('search 时顺手在后台收新内容，提问的人不用等', async () => {
   const root = fixture();
   let building = 0;
+  // 后台收录一直卡在这里，直到 search 回来以后才放行。search 要是等收录，就永远回不来。
+  // 以前用「search 在 150 毫秒内返回」来判断，GitHub 上较慢的 Windows 机器第一次起 ripgrep 就超时了
+  let release;
+  const gate = new Promise((r) => { release = r; });
   const chat = async (req) => {
-    if (req.purpose === 'build') { building++; await new Promise((r) => setTimeout(r, 200)); const file = req.messages[1].content.match(/^文件：(\S+)（/)[1]; return { message: factsMsg(table()[file] || []), usage: {}, ms: 200 }; }
+    if (req.purpose === 'build') { building++; await gate; const file = req.messages[1].content.match(/^文件：(\S+)（/)[1]; return { message: factsMsg(table()[file] || []), usage: {}, ms: 1 }; }
     if (req.purpose === 'match') return { message: { content: '{"id":null}' }, usage: {}, ms: 1 };
     return { message: submit('预热次数冻结为 80。', [claim('notes/current.md', 3, CUR, '预热冻结为 80')]), usage: {}, ms: 1 };
   };
   const eng = new Engine({ root, chat, defaults: { autoBuild: true } });
-  const t0 = Date.now();
-  const r = await eng.search('预热次数是多少？');
+  const stuck = new Promise((_, reject) => setTimeout(() => reject(new Error('search 在等后台收录')), 10000).unref());
+  const r = await Promise.race([eng.search('预热次数是多少？'), stuck]);
   assert.equal(r.source, 'new');
-  assert.ok(Date.now() - t0 < 150, 'search 没有等 build');
   assert.equal(eng.facts.all().length, 0, '这时候还没收完');
+  release();
   await eng.buildSoon();
   assert.equal(eng.facts.all().length, 4);
   assert.equal(building, 3);
